@@ -38,6 +38,15 @@ export default function AdminUsuarios() {
     } catch (err) { setMensaje({ texto: err.message, error: true }); }
   };
 
+  const confirmarCorreo = async (u) => {
+    if (!window.confirm(`¿Confirmar a mano el correo ${u.email} de ${u.nombre}? Hazlo solo si sabes que el correo es suyo.`)) return;
+    try {
+      await pedir(`/admin/usuarios/${u.id}/correo-confirmado`, { metodo: 'PUT', token: tokenApi });
+      setDatos((x) => ({ ...x, usuarios: x.usuarios.map((y) => (y.id === u.id ? { ...y, emailVerificado: true } : y)) }));
+      setMensaje({ texto: `Se confirmó el correo de ${u.nombre}.` });
+    } catch (err) { setMensaje({ texto: err.message, error: true }); }
+  };
+
   if (rol !== 'administrador') return <Navigate to="/inicio" replace />;
 
   const cambiarRol = async (u, nuevo) => {
@@ -54,7 +63,7 @@ export default function AdminUsuarios() {
     <div>
       <div className="dashboard-header" style={{ marginBottom: 20 }}>
         <h1>Usuarios</h1>
-        <p>Busca una cuenta y asígnale el rol de profesor o de administrador. Todo registro nuevo entra como estudiante.</p>
+        <p>Busca una cuenta y asígnale el rol de profesor o de administrador. Todo registro nuevo entra como estudiante. Si a alguien no le llega el correo de confirmación, puedes confirmarlo aquí.</p>
       </div>
 
       <form className={css.buscar} onSubmit={(e) => { e.preventDefault(); setConsulta({ buscar: buscar.trim(), pagina: 1 }); }}>
@@ -76,7 +85,11 @@ export default function AdminUsuarios() {
                   <tr key={u.id}>
                     <td>{u.nombre}{u.bloqueado ? ' (bloqueado)' : ''}</td>
                     <td>{u.email}</td>
-                    <td>{u.emailVerificado ? 'Sí' : 'No'}</td>
+                    <td>
+                      {u.emailVerificado ? 'Sí' : (
+                        <>No{' '}<button type="button" className="btn-card" onClick={() => confirmarCorreo(u)} aria-label={`Confirmar el correo de ${u.nombre}`}>Confirmar</button></>
+                      )}
+                    </td>
                     <td>{fecha(u.ultimoLogin)}</td>
                     <td>
                       {u.id === usuario.id ? <span className={css.insignia}>{u.rol} (tú)</span> : (

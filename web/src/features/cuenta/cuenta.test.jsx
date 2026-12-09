@@ -74,6 +74,18 @@ describe('perfil y administración', () => {
     expect(screen.getByText('estudiante')).toBeTruthy();
   });
 
+  it('si el correo no se pudo enviar, el perfil lo dice en vez de decir que se envió', async () => {
+    sesion({ id: 7, nombre: 'Ana', email: 'ana@example.com', rol: 'estudiante', emailVerificado: false });
+    pedir.mockImplementation(async (ruta) => {
+      if (ruta === '/auth/resend-verification') throw new Error('No pudimos enviarte el correo en este momento. Pídele a tu profesor o al administrador de BonCloud que confirme tu correo desde el panel de usuarios.');
+      return {};
+    });
+    montar('/perfil', <Perfil />, '/perfil');
+    fireEvent.click(screen.getByText('Reenviar enlace'));
+    await screen.findByText(/No pudimos enviarte el correo/);
+    expect(screen.queryByText(/Te enviamos/)).toBeNull();
+  });
+
   it('al cargar se refresca el rol desde el servidor', async () => {
     sesion({ id: 7, nombre: 'Ana', email: 'ana@example.com', rol: 'estudiante', emailVerificado: true });
     pedir.mockImplementation(async (ruta) => (ruta === '/cuenta' ? { usuario: { id: 7, nombre: 'Ana', email: 'ana@example.com', rol: 'profesor', emailVerificado: true } } : {}));
@@ -109,5 +121,20 @@ describe('perfil y administración', () => {
     expect((await screen.findByLabelText('Rol de Ana')).value).toBe('estudiante');
     expect(screen.queryByLabelText('Rol de Jefe')).toBeNull();
     expect(screen.getByText('administrador (tú)')).toBeTruthy();
+  });
+
+  it('el administrador confirma a mano el correo de una cuenta', async () => {
+    sesion({ id: 1, nombre: 'Jefe', email: 'jefe@example.com', rol: 'administrador', emailVerificado: true });
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    pedir.mockImplementation(async (ruta) => {
+      if (ruta === '/admin/usuarios/7/correo-confirmado') return { mensaje: 'Correo confirmado.', usuario: { id: 7, emailVerificado: true } };
+      if (ruta.startsWith('/admin/usuarios')) return { total: 1, pagina: 1, porPagina: 25, usuarios: [{ id: 7, nombre: 'Ana', email: 'ana@example.com', rol: 'estudiante', emailVerificado: false }] };
+      return {};
+    });
+    montar('/admin/usuarios', <AdminUsuarios />, '/admin/usuarios');
+    fireEvent.click(await screen.findByLabelText('Confirmar el correo de Ana'));
+    await screen.findByText('Se confirmó el correo de Ana.');
+    expect(screen.queryByLabelText('Confirmar el correo de Ana')).toBeNull();
+    expect(pedir.mock.calls.some(([ruta, op]) => ruta === '/admin/usuarios/7/correo-confirmado' && op.metodo === 'PUT')).toBe(true);
   });
 });

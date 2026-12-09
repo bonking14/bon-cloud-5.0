@@ -180,4 +180,5 @@ El detalle de cada ruta está en `backend/README.md`.
 | Actualizar un formulario de la DIAN | Descargar el PDF nuevo y regenerar su trazado (ver `web/README.md`) |
 | Regenerar la lista de revisión del experto | `node scripts/lista-revision.mjs` en `web/` |
 | Nombrar un administrador | Agregar su correo a `ADMIN_EMAILS` en Render; pasa a administrador al verificar su correo |
+| Confirmar el correo de alguien a quien no le llega | Panel *Usuarios* → botón «Confirmar» en la columna «Correo confirmado» (no da el rol de administrador) |
 | Sacar un enlace de correo que no llegó | Buscarlo en los *Logs* de Render |

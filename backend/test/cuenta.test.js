@@ -118,6 +118,17 @@ describe('verificar correo', () => {
   });
 });
 
+describe('reenviar el enlace cuando el correo no sale', () => {
+  test('si el correo no se envía responde 503 y dice a quién acudir', async () => {
+    db.responder = async (s) => (/^SELECT id, nombre, email, email_verificado/.test(s.trim()) ? { rows: [{ id: 7, nombre: 'Ana', email: 'ana@example.com', email_verificado: false }] } : { rows: [] });
+    // Sin RESEND_API_KEY el correo no sale: se escribe en el registro
+    const res = await request(app).post('/api/auth/resend-verification').set('Authorization', sesion());
+    assert.equal(res.status, 503);
+    assert.match(res.body.error, /No pudimos enviarte el correo/);
+    assert.match(res.body.error, /administrador/);
+  });
+});
+
 describe('perfil', () => {
   const fila = { id: 7, nombre: 'Ana', email: 'ana@example.com', rol: 'profesor', email_verificado: true, creado_en: '2026-01-01T00:00:00.000Z', password: hash };
 
@@ -167,6 +178,24 @@ describe('administración de usuarios', () => {
       assert.equal((await request(app).get('/api/admin/usuarios').set('Authorization', sesion())).status, 403);
       assert.equal((await request(app).put('/api/admin/usuarios/9/rol').set('Authorization', sesion()).send({ rol: 'profesor' })).status, 403);
     }
+  });
+
+  test('el administrador confirma a mano el correo de otra cuenta; los demás no pueden', async () => {
+    db.responder = async (s, p) => {
+      if (/^SELECT rol, bloqueado/.test(s.trim())) return { rows: [{ rol: 'administrador', bloqueado: false }] };
+      if (/^UPDATE usuarios SET email_verificado/.test(s.trim())) return { rows: p[0] === 9 ? [{ id: 9, nombre: 'Luis', email: 'luis@example.com', email_verificado: true }] : [] };
+      return { rows: [] };
+    };
+    const confirmar = (id) => request(app).put(`/api/admin/usuarios/${id}/correo-confirmado`).set('Authorization', sesion());
+    const ok = await confirmar(9);
+    assert.equal(ok.status, 200);
+    assert.deepEqual(ok.body.usuario, { id: 9, emailVerificado: true });
+    assert.deepEqual(sql(/^UPDATE usuarios SET email_verificado/)[0].params, [9]);
+    assert.equal(sql(/administrador'/).length, 0, 'confirmar a mano no da el rol de administrador');
+    assert.equal((await confirmar(404)).status, 404);
+    assert.equal((await confirmar('abc')).status, 400);
+    db.responder = conRol('profesor');
+    assert.equal((await confirmar(9)).status, 403);
   });
 
   test('el rol se lee de la base, no del token: un token que dice administrador no basta', async () => {

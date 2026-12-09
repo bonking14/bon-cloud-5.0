@@ -60,7 +60,8 @@ guardada en `RESEND_API_KEY`.
 - **Si falla o no hay clave:** todo funciona, pero el enlace no se envía; queda escrito en
   los *Logs* de Render.
 - **Limitación actual:** sin un dominio propio verificado, Resend solo entrega correos a la
-  dirección de la cuenta. Los estudiantes no los reciben.
+  dirección de la cuenta. Los estudiantes no los reciben: el perfil les dice que el correo no
+  salió, y el administrador puede confirmar su correo a mano desde el panel *Usuarios*.
 
 ### datos.gov.co
 

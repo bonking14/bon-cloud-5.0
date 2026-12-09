@@ -42,4 +42,18 @@ const cambiarRol = async (req, res) => {
   res.json({ mensaje: 'Rol actualizado.', usuario: r.rows[0] });
 };
 
-module.exports = { listarUsuarios, cambiarRol, ROLES };
+// El administrador confirma a mano el correo de una cuenta, para cuando el enlace no llega.
+// No da el rol de administrador aunque el correo esté en ADMIN_EMAILS: eso exige el enlace.
+const confirmarCorreo = async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id <= 0) return res.status(400).json({ error: 'Usuario inválido.' });
+  const r = await pool.query(
+    `UPDATE usuarios SET email_verificado = TRUE, email_verificado_en = COALESCE(email_verificado_en, NOW())
+      WHERE id = $1 RETURNING id, nombre, email, email_verificado`,
+    [id]
+  );
+  if (!r.rows.length) return res.status(404).json({ error: 'Usuario no encontrado.' });
+  res.json({ mensaje: 'Correo confirmado.', usuario: { id: r.rows[0].id, emailVerificado: true } });
+};
+
+module.exports = { listarUsuarios, cambiarRol, confirmarCorreo, ROLES };

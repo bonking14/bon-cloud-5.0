@@ -21,7 +21,7 @@ const errorPassword = (password) => {
 
 const enviarEnlaceVerificacion = async (usuario) => {
   const token = await crearToken(usuario.id, 'verificar', MINUTOS_VERIFICAR);
-  await enviarVerificacion(usuario, token);
+  return enviarVerificacion(usuario, token);
 };
 
 // REGISTRO
@@ -233,8 +233,12 @@ const resendVerification = async (req, res) => {
   const usuario = r.rows[0];
   if (!usuario) return res.status(404).json({ error: 'La cuenta ya no existe.' });
   if (usuario.email_verificado) return res.json({ mensaje: 'Tu correo ya está confirmado.' });
-  await enviarEnlaceVerificacion(usuario);
-  res.json({ mensaje: 'Te enviamos un nuevo enlace de confirmación.' });
+  const { enviado } = await enviarEnlaceVerificacion(usuario);
+  // Si el correo no salió se dice la verdad, para que el estudiante sepa a quién acudir
+  if (!enviado) {
+    return res.status(503).json({ error: 'No pudimos enviarte el correo en este momento. Pídele a tu profesor o al administrador de BonCloud que confirme tu correo desde el panel de usuarios.' });
+  }
+  res.json({ mensaje: 'Te enviamos un nuevo enlace de confirmación. Revisa también la carpeta de spam.' });
 };
 
 module.exports = { register, login, forgotPassword, resetPassword, verifyEmail, resendVerification, errorPassword };

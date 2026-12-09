@@ -16,7 +16,7 @@ export default function Perfil() {
   const [claves, setClaves] = useState({ actual: '', nueva: '', repetida: '' });
   const [msgPerfil, setMsgPerfil] = useState({ texto: '' });
   const [msgClave, setMsgClave] = useState({ texto: '' });
-  const [msgCorreo, setMsgCorreo] = useState('');
+  const [msgCorreo, setMsgCorreo] = useState(null);
 
   // El invitado no tiene cuenta
   if (esInvitado || !tokenApi) return <Navigate to="/inicio" replace />;
@@ -46,8 +46,8 @@ export default function Perfil() {
   const reenviar = async () => {
     try {
       const data = await pedir('/auth/resend-verification', { metodo: 'POST', token: tokenApi });
-      setMsgCorreo(data.mensaje);
-    } catch (err) { setMsgCorreo(err.message); }
+      setMsgCorreo({ texto: data.mensaje });
+    } catch (err) { setMsgCorreo({ texto: err.message, error: true }); }
   };
 
   const descargarDatos = async () => {
@@ -87,7 +87,7 @@ export default function Perfil() {
         <p className={css.aviso} role="status">
           Tu correo todavía no está confirmado. Abre el enlace que te enviamos al registrarte.
           <button type="button" className="btn-card" onClick={reenviar}>Reenviar enlace</button>
-          {msgCorreo && <><br />{msgCorreo}</>}
+          {msgCorreo && <><br /><span className={msgCorreo.error ? css.error : undefined}>{msgCorreo.texto}</span></>}
         </p>
       )}
 
