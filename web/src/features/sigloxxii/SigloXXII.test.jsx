@@ -124,7 +124,8 @@ describe('SIGLO XXII', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Autoliquidar' }));
     fireEvent.click(screen.getByRole('button', { name: 'Guardar' }));
     completarPartes();
-    expect(pedir).toHaveBeenCalledTimes(1);
+    // Además de la lista de documentos adjuntos, un solo registro de la práctica
+    expect(pedir.mock.calls.filter(([ruta]) => ruta === '/practicas')).toHaveLength(1);
     expect(pedir).toHaveBeenCalledWith('/practicas', { metodo: 'POST', token: 'jwt', cuerpo: { practica: 'sigloxxii-importacion', errores: 2, conSolucion: true } });
     expect((await screen.findByText(/quedó registrada/)).textContent).toMatch(/2 pantallas con errores/);
   });

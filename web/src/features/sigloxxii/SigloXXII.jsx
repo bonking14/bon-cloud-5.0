@@ -15,6 +15,7 @@ import {
 } from '../../lib/sigloxxii.js';
 import { Descripcion, Informar, Inspeccion, Levante, Pago, Soporte, Totales } from './Partes.jsx';
 import { RopIngresar, RopRecibos } from './Rop.jsx';
+import Adjuntos from '../../components/Adjuntos.jsx';
 import css from './SigloXXII.module.css';
 
 // SIGLO XXII: el estudiante hace, paso a paso, el trámite de una declaración de importación
@@ -762,6 +763,8 @@ export default function SigloXXII() {
               <dl>{d.datos.map(([k, val]) => [<dt key={`${k}t`}>{k}</dt>, <dd key={`${k}d`}>{val}</dd>])}</dl>
             </details>
           ))}
+          <h3>Tus documentos</h3>
+          <Adjuntos key={P.id} practica={P.id} tokenApi={tokenApi} />
         </aside>
       </div>
       <Consulta key={consulta ? `${consulta.tabla}-${consulta.campo || ''}` : 'cerrada'} consulta={consulta} onCerrar={() => setConsulta(null)} />

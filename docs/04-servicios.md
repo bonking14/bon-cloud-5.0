@@ -50,7 +50,12 @@ Aloja la base de datos. La API se conecta con la dirección guardada en `DATABAS
   - Permite volver atrás solo 6 horas. No equivale a una copia de seguridad.
 
 Los datos de BonCloud son pequeños (texto y números): 1 GB alcanza para decenas de miles de
-estudiantes. El límite que llegará primero es el de horas de cómputo si hay uso continuo.
+estudiantes. La excepción son los **documentos que los estudiantes adjuntan** a las prácticas,
+que también se guardan en Neon: cada cuenta puede ocupar hasta 30 MB, así que unos 30
+estudiantes que llenen su cupo gastan 1 GB. Con un uso normal (unos pocos PDF por estudiante,
+de 200 a 500 KB cada uno) alcanza para varios cientos de estudiantes. Si se acerca al límite,
+pasa Neon a un plan pago o baja los topes en `backend/src/controllers/documentosController.js`.
+El espacio ocupado se ve en el panel de Neon.
 
 ### Resend
 

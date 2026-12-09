@@ -5,6 +5,7 @@ const { requerirRol } = require('../middleware/roles');
 const g = require('../controllers/gruposController');
 const { registrarIntento } = require('../controllers/intentosController');
 const { registrarPractica } = require('../controllers/practicasController');
+const { deEstudiante } = require('../controllers/documentosController');
 
 // Rutas del estudiante: sus grupos y sus intentos de quiz. El token se pide en cada ruta y
 // no con router.use, porque este router cuelga de /api y no debe atrapar las demás rutas.
@@ -26,5 +27,6 @@ profesor.get('/:id', g.verGrupo);
 profesor.put('/:id', g.actualizarGrupo);
 profesor.delete('/:id', g.eliminarGrupo);
 profesor.delete('/:id/miembros/:usuarioId', g.sacarMiembro);
+profesor.get('/:id/miembros/:usuarioId/documentos', deEstudiante);
 
 module.exports = { estudiante, profesor };

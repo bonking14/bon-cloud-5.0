@@ -186,7 +186,14 @@ Además de todo lo anterior, tiene el menú **Grupos**.
 3. En el panel del grupo ve a cada estudiante con sus lecciones aprobadas, su promedio, sus
    intentos, si terminó cada práctica de SIGLO XXII y su última actividad. Al abrir un estudiante
    ve el detalle lección por lección y, de la práctica, cuántas pantallas le devolvió el
-   sistema con errores.
+   sistema con errores. Ahí mismo están los **documentos adjuntos** del estudiante, con un botón
+   «Ver» para abrir cada uno.
+
+   En SIGLO XXII, en la guía de la derecha, la sección **«Tus documentos»** deja al estudiante
+   adjuntar a la práctica los documentos que le entregue el profesor (factura, documento de
+   transporte, lista de empaque…): PDF, JPG o PNG, hasta 3 MB cada uno, 10 por práctica y
+   30 MB en total por cuenta. Los ven el estudiante, el profesor de sus grupos y el
+   administrador. El invitado no puede adjuntar.
 
    En SIGLO XXII, el profesor y el administrador tienen en cada pantalla el botón «Ver la
    solución de esta pantalla», que llena la pantalla con los datos correctos del caso, para
@@ -223,7 +230,7 @@ grupos de sus profesores. Cuando un estudiante intenta unirse a un grupo:
 ## 7. Qué datos se guardan
 
 Nombre, correo, contraseña cifrada, lecciones aprobadas, notas de quizzes y exámenes,
-prácticas terminadas en los simuladores, certificado y grupos. No se piden datos de pago ni datos sensibles. El detalle está en la
+prácticas terminadas en los simuladores, documentos adjuntos a las prácticas, certificado y grupos. No se piden datos de pago ni datos sensibles. El detalle está en la
 política de datos, enlazada desde la página de ingreso.
 
 ## 8. Cosas que conviene saber

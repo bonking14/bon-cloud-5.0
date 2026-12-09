@@ -148,3 +148,17 @@ CREATE TABLE IF NOT EXISTS practicas (
   completada_en TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 CREATE INDEX IF NOT EXISTS practicas_usuario_idx ON practicas (usuario_id, practica);
+
+-- ── Documentos que el estudiante adjunta a una práctica (PDF o fotos que le entregó el profesor) ──
+-- Se guardan en la base para no depender de otro servicio. Los tamaños los limita la API.
+CREATE TABLE IF NOT EXISTS documentos_practica (
+  id         SERIAL PRIMARY KEY,
+  usuario_id INTEGER      NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+  practica   VARCHAR(40)  NOT NULL,
+  nombre     VARCHAR(120) NOT NULL,
+  tipo       VARCHAR(40)  NOT NULL,
+  tamano     INTEGER      NOT NULL CHECK (tamano > 0),
+  datos      BYTEA        NOT NULL,
+  subido_en  TIMESTAMPTZ  NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS documentos_practica_usuario_idx ON documentos_practica (usuario_id, practica);

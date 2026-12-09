@@ -5,6 +5,7 @@ import { useAuth } from '../../auth/AuthContext.jsx';
 import { lecciones, modulos } from '../../data/lecciones.js';
 import { descargarCsv } from '../../lib/csv.js';
 import { PRACTICAS, fechaCorta, filasCsv, nota, resumir, textoPractica } from './resumen.js';
+import { ListaAdjuntos } from '../../components/Adjuntos.jsx';
 import css from '../cuenta/Cuenta.module.css';
 
 // Panel de un grupo: avance y notas de cada estudiante
@@ -122,6 +123,7 @@ export default function PanelGrupo() {
                               })}
                             </tbody>
                           </table>
+                          <DocumentosEstudiante grupoId={grupo.id} estudiante={e} tokenApi={tokenApi} />
                         </td>
                       </tr>
                     )}
@@ -133,6 +135,34 @@ export default function PanelGrupo() {
           <p className={css.pista} style={{ marginTop: 10 }}>El promedio usa la mejor nota de cada lección con quiz registrado. Las lecciones aprobadas antes de que existiera el registro de notas aparecen como aprobadas, sin nota. La columna SIGLO XXII indica si el estudiante terminó cada práctica del simulador (la declaración de importación, el recibo oficial de pago y la declaración de corrección); en el detalle se ve cuántas pantallas le devolvió el sistema con errores en su mejor intento y si usó el botón de la solución.</p>
         </div>
       )}
+    </div>
+  );
+}
+
+// Documentos que el estudiante adjuntó a sus prácticas; se piden al abrir su detalle
+function DocumentosEstudiante({ grupoId, estudiante, tokenApi }) {
+  const [docs, setDocs] = useState(null);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    pedir(`/grupos/${grupoId}/miembros/${estudiante.id}/documentos`, { token: tokenApi })
+      .then((d) => setDocs(d.documentos || []))
+      .catch((err) => setError(err.message));
+  }, [grupoId, estudiante.id, tokenApi]);
+  return (
+    <div style={{ marginTop: 12 }} data-testid="docs-estudiante">
+      <strong>Documentos adjuntos</strong>
+      {error && <p className={css.error}>{error}</p>}
+      {!error && !docs && <p className={css.pista}>Cargando…</p>}
+      {docs && !docs.length && <p className={css.pista}>{estudiante.nombre} no ha adjuntado documentos.</p>}
+      {docs && PRACTICAS.map(([id, nombre]) => {
+        const deEsta = docs.filter((d) => d.practica === id);
+        return deEsta.length ? (
+          <div key={id} style={{ marginTop: 6 }}>
+            <small>{nombre}</small>
+            <ListaAdjuntos documentos={deEsta} tokenApi={tokenApi} onError={setError} />
+          </div>
+        ) : null;
+      })}
     </div>
   );
 }

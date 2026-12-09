@@ -12,20 +12,23 @@ export class ErrorApi extends Error {
   }
 }
 
-export async function pedir(ruta, { metodo = 'GET', cuerpo, token } = {}) {
+// archivo: se envía tal cual (para adjuntar documentos). comoArchivo: la respuesta se devuelve como Blob.
+export async function pedir(ruta, { metodo = 'GET', cuerpo, token, archivo, comoArchivo = false } = {}) {
   const controlador = new AbortController();
   const limite = setTimeout(() => controlador.abort(), LIMITE_MS);
   try {
     const res = await fetch(`${API_URL}${ruta}`, {
       method: metodo,
       headers: {
-        'Content-Type': 'application/json',
+        'Content-Type': archivo ? (archivo.type || 'application/octet-stream') : 'application/json',
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
-      body: cuerpo ? JSON.stringify(cuerpo) : undefined,
+      body: archivo || (cuerpo ? JSON.stringify(cuerpo) : undefined),
       signal: controlador.signal,
     });
+    if (comoArchivo && res.ok) return await res.blob();
     const data = await res.json().catch(() => ({}));
+    if (res.status === 413) throw new ErrorApi('El archivo es demasiado grande.', 413);
     if (!res.ok) throw new ErrorApi(data.error || 'No se pudo completar la solicitud.', res.status);
     return data;
   } catch (err) {
