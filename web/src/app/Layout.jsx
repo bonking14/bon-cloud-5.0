@@ -6,6 +6,7 @@ import { useFontSize, TAMANOS } from '../hooks/useFontSize.js';
 import Icono, { ICONO_LUNA, ICONO_SOL, ICONO_MENU, ICONO_SALIR } from '../components/Icono.jsx';
 import { GRUPOS, ICONO_EXAMEN, ICONO_GRUPOS, ICONO_INICIO, modulos } from './modulos.js';
 import PiePagina from './PiePagina.jsx';
+import ErrorPagina from './ErrorPagina.jsx';
 import css from './Layout.module.css';
 
 const claseNav = ({ isActive }) => `nav-item${isActive ? ' active' : ''}`;
@@ -97,9 +98,12 @@ export default function Layout() {
       </aside>
 
       <main className="main-content">
-        <Suspense fallback={<div className="cargando-pagina" role="status">Cargando…</div>}>
-          <Outlet />
-        </Suspense>
+        {/* Si una página falla, el menú sigue a mano; cambiar de página borra el error */}
+        <ErrorPagina key={location.pathname}>
+          <Suspense fallback={<div className="cargando-pagina" role="status">Cargando…</div>}>
+            <Outlet />
+          </Suspense>
+        </ErrorPagina>
         <PiePagina />
       </main>
     </div>
